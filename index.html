@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reels</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 19px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.92);
+      color: #fff;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .reels-container {
+      height: 100vh;
+      width: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      padding-top: 55px;
+    }
+
+    .reel-box {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      background: #000;
+    }
+
+    .reel-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">Reels</div>
+
+  <div class="reels-container" id="reelsContainer">
+
+    <!-- Reel 1 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/dlrerW23ebQ?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <!-- Reel 2 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/KzMhCuoV1qo?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <!-- Reel 3 - Naya Video 1 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/JSLHveDmdjY?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <!-- Reel 4 - Naya Video 2 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/KUpwupYj_tY?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <!-- Reel 5 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/dlrerW23ebQ?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+    <!-- Reel 6 -->
+    <div class="reel-box">
+      <iframe src="https://www.youtube.com/embed/KzMhCuoV1qo?enablejsapi=1&autoplay=0&mute=1&playsinline=1&modestbranding=1&rel=0" 
+              allowfullscreen 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+      </iframe>
+    </div>
+
+  </div>
+
+  <script>
+    let currentPlaying = null;
+
+    function playVideo(iframe) {
+      if (currentPlaying && currentPlaying !== iframe) {
+        currentPlaying.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+      }
+      iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+      currentPlaying = iframe;
+    }
+
+    function pauseVideo(iframe) {
+      iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const iframe = entry.target.querySelector('iframe');
+        if (entry.isIntersecting && entry.intersectionRatio > 0.8) {
+          playVideo(iframe);
+        } else if (entry.intersectionRatio < 0.3) {
+          if (currentPlaying === iframe) {
+            pauseVideo(iframe);
+          }
+        }
+      });
+    }, { 
+      threshold: [0.3, 0.8, 1.0] 
+    });
+
+    document.querySelectorAll('.reel-box').forEach(box => {
+      observer.observe(box);
+    });
+
+    // Pehla reel auto start
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const first = document.querySelector('.reel-box iframe');
+        if (first) playVideo(first);
+      }, 700);
+    });
+  </script>
+
+</body>
+</html>
